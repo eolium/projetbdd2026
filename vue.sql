@@ -1,6 +1,6 @@
-DROP VIEW IF EXISTS voirClub;
+-- DROP VIEW IF EXISTS voirClub;
 
-CREATE VIEW voirClub AS
+CREATE OR REPLACE VIEW voirClub AS
 SELECT
     C.idClub,
     C.nom AS nomClub,
@@ -10,9 +10,9 @@ SELECT
 FROM CLUB C
 LEFT JOIN JOUEUR P ON P.idJoueur = C.idPresident;
 
-DROP VIEW IF EXISTS voirTournoi;
+-- DROP VIEW IF EXISTS voirTournoi;
 
-CREATE VIEW voirTournoi AS
+CREATE OR REPLACE VIEW voirTournoi AS
 SELECT
     T.idTournoi,
     T.nom AS nomTournoi,
