@@ -25,7 +25,7 @@ psql -U postgres -h localhost \
 Ce script permet de créer l'ensemble des objets nécessaires à la base de données, et de lancer les (jolis) tests sur ces objet.
 
 
-## Cahier des charges
+## Cahier des charges
 
 On va lister des joueurs, des clubs, des tournois et des matchs. Les joueurs appartiennent à des clubs fédérés par un président, lui-même joueur. Ils jouent des matchs classés dans des tournois organisés dans diverses villes.
 
@@ -74,10 +74,10 @@ Pour aider le développement de notre application, on produit différentes proc�
 À cela s'ajoutent plusieurs triggers, pour automatiser et renforcer le fonctionnement de la base de données :
 
 
-\item Vérifier qu'un match possède deux joueurs et un tournoi :
+- Vérifier qu'un match possède deux joueurs et un tournoi :
     ``` matchValide ```
 
-\item Vérifier qu'un joueur possède un elo positif non nul :
+- Vérifier qu'un joueur possède un elo positif non nul :
     ``` eloValide ```
 
 
