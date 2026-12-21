@@ -45,39 +45,25 @@ On va lister des joueurs, des clubs, des tournois et des matchs. Les joueurs app
 Pour aider le développement de notre application, on produit différentes procédures, qui nous seront utiles :
 
 - créer un JOUEUR :
-    ```plpgSQL
-    creerJoueur(p_nom, p_elo, p_idClub)
-    ```
+    ```SQL creerJoueur(p_nom, p_elo, p_idClub) ```
 
 - Créer un club :
-    ```plpgSQL
-    creerClub(p\_nom, p\_ville, p\_dateCreation)
-    ```
+    ```SQL creerClub(p_nom, p_ville, p_dateCreation) ```
 
 - Assigner un joueur à un club :
-    ```plpgSQL
-    assignerClub(p\_idJoueur, p\_idClub)
-    ```
+    ```SQL assignerClub(p_idJoueur, p_idClub) ```
 
 - Assigner un président à un club
-    ```plpgSQL
-    presidenceClub(p\_idClub, p\_idJoueur)
-    ```
+    ```SQL presidenceClub(p_idClub, p_idJoueur) ```
 
 - Créer un tournoi
-    ```plpgSQL
-    creerTournoi(p\_nom, p\_ville, p\_date)
-    ```
+    ```SQL creerTournoi(p_nom, p_ville, p_date) ```
 
 - Créer un match :
-    ```plpgSQL
-    creerMatch(p\_joueur1, p\_joueur2, p\_idTournoi, p\_gagnant)
-    ```
+    ```SQL creerMatch(p_joueur1, p_joueur2, p_idTournoi, p_gagnant) ```
 
 - Changer l'elo d'un joueur :
-    ```plpgSQL
-    reclasserJoueur(p\_idJoueur, p\_nouvelElo)
-    ```
+    ```SQL reclasserJoueur(p_idJoueur, p_nouvelElo) ```
 
 
 ## Triggers
@@ -86,14 +72,10 @@ Pour aider le développement de notre application, on produit différentes proc�
 
 
 \item Vérifier qu'un match possède deux joueurs et un tournoi :
-    ```plpgSQL
-    matchValide
-    ```
+    ```SQL matchValide ```
 
 \item Vérifier qu'un joueur possède un elo positif non nul :
-    ```plpgSQL
-    eloValide
-    ```
+    ```SQL eloValide ```
 
 
 ## Vues
@@ -101,14 +83,10 @@ Pour aider le développement de notre application, on produit différentes proc�
 Enfin, différentes vues sont utilisées :
 
 - Afficher les informations des joueurs croisées avec celles de leur club respectifs :
-    ```SQL
-    voirClub
-    ```
+    ```SQL voirClub ```
 
 - Afficher les informations d'un match avec celles de son tournoi :
-    ``SQL
-    voirTournoi
-    ```
+    ```SQL voirTournoi ```
 
 
 
