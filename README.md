@@ -69,7 +69,7 @@ Pour aider le développement de notre application, on produit différentes proc�
     ``` reclasserJoueur(p_idJoueur, p_nouvelElo) ```
 
 
-## Triggers
+## Triggers
 
 À cela s'ajoutent plusieurs triggers, pour automatiser et renforcer le fonctionnement de la base de données :
 
