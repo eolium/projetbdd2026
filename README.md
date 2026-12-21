@@ -8,6 +8,7 @@ L’objectif de ce projet est de pratiquer les notions du cours en développant 
 
 ## Lancement de la BDD
 
+
 ```bash
 psql -U postgres -h localhost \
 -f creation.sql \
@@ -20,6 +21,8 @@ psql -U postgres -h localhost \
 -f testeur/tests_procedures.sql \
 -f testeur/main.sql
 ```
+
+Ce script permet de créer l'ensemble des objets nécessaires à la base de données, et de lancer les (jolis) tests sur ces objet.
 
 
 ## Cahier des charges
@@ -45,25 +48,25 @@ On va lister des joueurs, des clubs, des tournois et des matchs. Les joueurs app
 Pour aider le développement de notre application, on produit différentes procédures, qui nous seront utiles :
 
 - créer un JOUEUR :
-    ```SQL creerJoueur(p_nom, p_elo, p_idClub) ```
+    ``` creerJoueur(p_nom, p_elo, p_idClub) ```
 
 - Créer un club :
-    ```SQL creerClub(p_nom, p_ville, p_dateCreation) ```
+    ``` creerClub(p_nom, p_ville, p_dateCreation) ```
 
 - Assigner un joueur à un club :
-    ```SQL assignerClub(p_idJoueur, p_idClub) ```
+    ``` assignerClub(p_idJoueur, p_idClub) ```
 
 - Assigner un président à un club
-    ```SQL presidenceClub(p_idClub, p_idJoueur) ```
+    ``` presidenceClub(p_idClub, p_idJoueur) ```
 
 - Créer un tournoi
-    ```SQL creerTournoi(p_nom, p_ville, p_date) ```
+    ``` creerTournoi(p_nom, p_ville, p_date) ```
 
 - Créer un match :
-    ```SQL creerMatch(p_joueur1, p_joueur2, p_idTournoi, p_gagnant) ```
+    ``` creerMatch(p_joueur1, p_joueur2, p_idTournoi, p_gagnant) ```
 
 - Changer l'elo d'un joueur :
-    ```SQL reclasserJoueur(p_idJoueur, p_nouvelElo) ```
+    ``` reclasserJoueur(p_idJoueur, p_nouvelElo) ```
 
 
 ## Triggers
@@ -72,10 +75,10 @@ Pour aider le développement de notre application, on produit différentes proc�
 
 
 \item Vérifier qu'un match possède deux joueurs et un tournoi :
-    ```SQL matchValide ```
+    ``` matchValide ```
 
 \item Vérifier qu'un joueur possède un elo positif non nul :
-    ```SQL eloValide ```
+    ``` eloValide ```
 
 
 ## Vues
@@ -83,10 +86,10 @@ Pour aider le développement de notre application, on produit différentes proc�
 Enfin, différentes vues sont utilisées :
 
 - Afficher les informations des joueurs croisées avec celles de leur club respectifs :
-    ```SQL voirClub ```
+    ``` voirClub ```
 
 - Afficher les informations d'un match avec celles de son tournoi :
-    ```SQL voirTournoi ```
+    ``` voirTournoi ```
 
 
 
