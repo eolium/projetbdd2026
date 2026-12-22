@@ -10,7 +10,8 @@
 
 \section{Introduction}
 
-L’objectif de ce projet est de pratiquer les notions du cours en développant une base de données relationnelle sur le thème des échecs. Nous avons choisi ce sujet, l'un de nos membres ayant participé à des compétitions régionales d’échecs. La base de données doit permettre de gérer les joueurs, les clubs, les tournois et leurs matchs.
+L’objectif de ce projet est de pratiquer les notions du cours en développant une base de 
+données relationnelle sur le thème des échecs. Nous avons choisi ce sujet, l'un de nos membres ayant participé à des compétitions régionales d’échecs. La base de données doit permettre de gérer les joueurs, les clubs, les tournois et leurs matchs.
 
 
 \section{Cahier des charges}
@@ -33,6 +34,26 @@ On va lister des joueurs, des clubs, des tournois et des matchs. Les joueurs app
 \item Un match doit obligatoirement avoir un tournoi.
 \item Un tournoi contient 0 ou plusieurs matchs.
 \end{itemize}
+
+
+\newpage
+
+\section{Modélisation}
+
+
+On modélise sous forme d'entités associations, selon le schéma suivant :
+
+
+\begin{figure}[h!]
+  \includegraphics[width=500px]{modele_EA.png}
+  \caption{Modèle entités associations}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=500px]{structure_SQL.png}
+  \caption{Schéma de la structure SQL}
+\end{figure}
+
 
 
 \section{Procédures}
@@ -101,7 +122,7 @@ Enfin, différentes vues sont utilisées :
 \end{itemize}
 
 
-\section{développement}
+\section{Développement}
 
 \underline{1er fichier : creation.sql}
 
@@ -139,8 +160,6 @@ VoirTournoi affiche la liste des matchs d’un tournoi, avec ces joueurs et le g
 \underline{5e fichier : tests.sql}
 
 Un jeu de tests réalisé pour vérifier la consistance de la base de données dans différentes situations.
-
-
 
 
 
