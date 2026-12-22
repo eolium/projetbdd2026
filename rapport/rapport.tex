@@ -164,4 +164,228 @@ Un jeu de tests réalisé pour vérifier la consistance de la base de données d
 
 
 
+\section{Exemples d'utilisation :}
+
+
+Différents exemples d'utilisation de la base de données :
+
+\bigskip
+\underline{Regroupement : GROUP BY, HAVING, COUNT, STRING\_AGG}
+
+Joueurs ayant un Elo identique.
+
+\begin{lstlisting}[language=SQL]
+SELECT elo, STRING_AGG(nom, ', ' ORDER BY nom) AS joueurs, COUNT(*) AS nb_joueurs
+FROM JOUEUR
+GROUP BY elo
+HAVING COUNT(*) > 1;
+\end{lstlisting}
+
+\bigskip
+\underline{Jointures : LEFT JOIN, GROUP BY, COUNT, AVG, ROUND}
+
+Effectif et Elo moyen par club.
+
+\begin{lstlisting}[language=SQL]
+SELECT
+    C.idClub,
+    C.nom AS club,
+    P.nom AS president,
+    COUNT(J.idJoueur) AS effectif_total,
+    ROUND(AVG(J.elo), 1) AS elo_moyen
+FROM CLUB C
+LEFT JOIN JOUEUR P ON P.idJoueur = C.idPresident AND P.idClub = C.idClub
+LEFT JOIN JOUEUR J ON J.idClub = C.idClub
+GROUP BY C.idClub, C.nom, P.nom;
+\end{lstlisting}
+
+\bigskip
+\underline{CTE : WITH, UNION ALL, CASE, COALESCE, SUM}
+
+Bilan des matchs par joueur.
+
+\bigskip
+\begin{lstlisting}[language=SQL]
+WITH resultats AS (
+    SELECT joueur1 AS idJoueur,
+           CASE WHEN gagnant = 1 THEN 1 ELSE 0 END AS victoire,
+           CASE WHEN gagnant = 2 THEN 1 ELSE 0 END AS defaite,
+           CASE WHEN gagnant IS NULL THEN 1 ELSE 0 END AS en_attente
+    FROM MATCH
+    UNION ALL
+    SELECT joueur2 AS idJoueur,
+           CASE WHEN gagnant = 2 THEN 1 ELSE 0 END AS victoire,
+           CASE WHEN gagnant = 1 THEN 1 ELSE 0 END AS defaite,
+           CASE WHEN gagnant IS NULL THEN 1 ELSE 0 END AS en_attente
+    FROM MATCH
+)
+SELECT
+    J.idJoueur,
+    J.nom,
+    COALESCE(SUM(R.victoire), 0) AS victoires,
+    COALESCE(SUM(R.defaite), 0) AS defaites,
+    COALESCE(SUM(R.en_attente), 0) AS en_attente
+FROM JOUEUR J
+LEFT JOIN resultats R ON R.idJoueur = J.idJoueur
+GROUP BY J.idJoueur, J.nom
+ORDER BY victoires DESC, J.nom;
+\end{lstlisting}
+
+\bigskip
+\underline{Classement : RANK, OVER, COALESCE}
+
+Clubs du plus ancien au plus jeune.
+
+\begin{lstlisting}[language=SQL]
+SELECT
+    nomClub,
+    ville,
+    COALESCE(president, 'Aucun') AS statut_president,
+    RANK() OVER (ORDER BY dateCreation ASC) AS rang_anciennete
+FROM voirClub;
+\end{lstlisting}
+
+\bigskip
+\underline{Modification : UPDATE, RETURNING}
+
+Change le gagnant d'un match et affiche la ligne.
+
+\begin{lstlisting}[language=SQL]
+UPDATE MATCH
+SET gagnant = 2
+WHERE idMatch = 1
+RETURNING idMatch, joueur1, joueur2, gagnant, idTournoi;
+\end{lstlisting}
+
+\bigskip
+\underline{Vue : CREATE VIEW, LEFT JOIN}
+
+Clubs avec le nom de leur dirigeant.
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE VIEW voirClub AS
+SELECT
+    C.idClub,
+    C.nom AS nomClub,
+    C.ville,
+    C.dateCreation,
+    P.nom AS president
+FROM CLUB C
+LEFT JOIN JOUEUR P ON P.idJoueur = C.idPresident;
+\end{lstlisting}
+
+\bigskip
+\underline{Vue : CREATE VIEW, LEFT JOIN, CASE}
+
+Matchs de chaque tournoi avec joueurs et gagnant.
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE VIEW voirTournoi AS
+SELECT
+    T.idTournoi,
+    T.nom AS nomTournoi,
+    T.date,
+    M.idMatch,
+    J1.nom AS joueur1,
+    J2.nom AS joueur2,
+    CASE M.gagnant
+        WHEN 1 THEN J1.nom
+        WHEN 2 THEN J2.nom
+        ELSE NULL
+    END AS gagnant
+FROM TOURNOI T
+LEFT JOIN MATCH M ON M.idTournoi = T.idTournoi
+LEFT JOIN JOUEUR J1 ON J1.idJoueur = M.joueur1
+LEFT JOIN JOUEUR J2 ON J2.idJoueur = M.joueur2;
+\end{lstlisting}
+
+\bigskip
+\underline{Trigger : CREATE FUNCTION, CREATE TRIGGER, NEW, RAISE EXCEPTION}
+
+Impose un Elo strictement positif.
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION eloValide() RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.elo IS NULL OR NEW.elo <= 0 THEN
+    RAISE EXCEPTION 'Un elo doit valoir au moins 1';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS eloValide ON JOUEUR;
+
+CREATE TRIGGER eloValide
+  BEFORE INSERT OR UPDATE ON JOUEUR
+  FOR EACH ROW
+  EXECUTE FUNCTION eloValide();
+\end{lstlisting}
+
+Impose deux joueurs distincts et un tournoi.
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION matchValide() RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.joueur1 IS NULL OR NEW.joueur2 IS NULL THEN
+    RAISE EXCEPTION 'Un match doit avoir deux joueurs';
+  END IF;
+
+  IF NEW.idTournoi IS NULL THEN
+    RAISE EXCEPTION 'Un match doit avoir un tournoi';
+  END IF;
+
+  IF NEW.joueur1 = NEW.joueur2 THEN
+    RAISE EXCEPTION 'Un match oppose deux joueurs distincts';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS matchValide ON MATCH;
+
+CREATE TRIGGER matchValide
+  BEFORE INSERT OR UPDATE ON MATCH
+  FOR EACH ROW
+  EXECUTE FUNCTION matchValide();
+\end{lstlisting}
+
+
+
+\section{Conclusion}
+
+
+Plusieurs difficultés ont été rencontrées durant le développement de ce projet :
+
+\underline{Syntaxiques :}
+
+\begin{itemize}
+\item Les variables de procédures doivent être différentes. Ça n’a été que vu trop tard lorsque tout a été écrit après une erreur. «p\_» a été rajouté devant toutes les variables des procédures.
+
+\item Dans PostgreSQL, les tables ne peuvent pas être référencées avant d’être initialisé. Dans le cas de JOUEUR et CLUB qui se référencent mutuellement, une manipulation avec ALTER était nécessaire.
+
+\item Difficultés à imaginer des triggers vraiment utiles.
+\end{itemize}
+
+\underline{Temporelles :}
+
+\begin{itemize}
+
+\item Beaucoup de redondance dans un langage de programmation verbeux.
+
+\item Durée infinie pour faire des tests basiques
+
+\end{itemize}
+
+
+Différents axes d'améliorations sont étudiés :
+
+Le projet pourrait profiter d’encore plus de procédures qui permettrait à une administration en compétition d’échec de modérer encore plus efficacement. Une base de donnée de ce type est idéale pour gérer des clubs et tournois à l’échelle régionnale, permettant de rapidement trier, redistribuer les points et lister selon des conditions spécifiques.
+
 \end{document}
